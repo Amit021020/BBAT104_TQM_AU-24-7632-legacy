@@ -1,5 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django
+db.sqlite3
+db.sqlite3-*
+staticfiles/
+media/
+
+# Secrets
+.env
+.env.*
+!.env.example
+.secret_key
+
+# Reliability
+backups/
+logs/
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
 .idea/
-.cache/
-**/backup-artifacts/*
-**/restore-artifacts/*
-.DS_Store
