@@ -88,8 +88,31 @@ class Patient(models.Model):
                 "date_of_birth": "Date of birth cannot be in the future."
             })
 
+
+    def validate_potential_duplicate(self):
+        from django.db.models import Q
+        from django.core.exceptions import ValidationError
+
+        if not self.normalized_name:
+            return
+
+        matches = Patient.objects.filter(
+            normalized_name=self.normalized_name
+        ).filter(
+            Q(phone=self.phone) |
+            Q(date_of_birth=self.date_of_birth)
+        ).exclude(pk=self.pk)
+
+        if matches.exists():
+            raise ValidationError(
+                "Potential duplicate patient detected. "
+                "Search and verify the existing patient record "
+                "before registering again."
+            )
+
     def save(self, *args, **kwargs):
         self.full_clean()
+        self.validate_potential_duplicate()
         super().save(*args, **kwargs)
 
     def __str__(self):

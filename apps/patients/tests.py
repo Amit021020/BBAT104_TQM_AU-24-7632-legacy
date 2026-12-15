@@ -79,3 +79,73 @@ class PatientReliabilityTests(TestCase):
         )
 
         self.assertNotEqual(first.uhid, second.uhid)
+
+from datetime import date
+from django.test import TestCase
+from django.core.exceptions import ValidationError
+from apps.patients.models import Patient
+
+
+class PotentialDuplicateTests(TestCase):
+
+    def setUp(self):
+        self.patient = Patient.objects.create(
+            full_name="Anil Kumar",
+            date_of_birth=date(2005, 6, 15),
+            gender="M",
+            phone="9876543210"
+        )
+
+    def test_same_name_phone_different_dob(self):
+
+        with self.assertRaises(ValidationError):
+            Patient.objects.create(
+                full_name="Anil Kumar",
+                date_of_birth=date(2005, 6, 9),
+                gender="M",
+                phone="9876543210"
+            )
+
+    def test_same_name_dob_different_phone(self):
+
+        with self.assertRaises(ValidationError):
+            Patient.objects.create(
+                full_name="Anil Kumar",
+                date_of_birth=date(2005, 6, 15),
+                gender="M",
+                phone="9876543211"
+            )
+
+    def test_family_members_can_share_phone(self):
+
+        Patient.objects.create(
+            full_name="Sunil Kumar",
+            date_of_birth=date(2002, 1, 10),
+            gender="M",
+            phone="9876543210"
+        )
+
+        self.assertEqual(Patient.objects.count(), 2)
+
+    def test_existing_patient_can_be_updated(self):
+
+        self.patient.address = "Updated address"
+        self.patient.save()
+
+        self.patient.refresh_from_db()
+
+        self.assertEqual(
+            self.patient.address,
+            "Updated address"
+        )
+
+    def test_same_name_distinct_dob_and_phone(self):
+
+        Patient.objects.create(
+            full_name="Anil Kumar",
+            date_of_birth=date(2000, 1, 1),
+            gender="M",
+            phone="9876543212"
+        )
+
+        self.assertEqual(Patient.objects.count(), 2)

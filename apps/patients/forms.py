@@ -44,3 +44,16 @@ class PatientForm(forms.ModelForm):
     def clean_phone(self):
 
         return self.cleaned_data["phone"].strip()
+
+    def _post_clean(self):
+        super()._post_clean()
+
+        if self.errors:
+            return
+
+        from django.core.exceptions import ValidationError
+
+        try:
+            self.instance.validate_potential_duplicate()
+        except ValidationError as error:
+            self.add_error(None, error)
