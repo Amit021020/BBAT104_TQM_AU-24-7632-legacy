@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Welcome, {{ request.user.username }}</h1>
+
+<p class="muted">Hospital Management Dashboard</p>
+
+<div class="stats-grid">
+
+    {% if can_view_operations %}
+
+        <div class="stat-card">
+            <p>Active Patients</p>
+            <h2>{{ patient_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Active Doctors</p>
+            <h2>{{ doctor_count }}</h2>
+        </div>
+
+    {% endif %}
+
+    {% if can_view_quality %}
+
+        <div class="stat-card">
+            <p>Prevented Errors</p>
+            <h2>{{ prevented_errors }}</h2>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<div class="panel">
+    <h3>Hospital Operations</h3>
+
+    <p>
+        Manage hospital activities using the sidebar.
+    </p>
+</div>
+
+{% endblock %}

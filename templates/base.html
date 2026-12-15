@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}MediCare HMS{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <span>+</span> MediCare
+    </div>
+
+    <div class="brand-subtitle">
+        Hospital Management System
+    </div>
+
+    <a class="nav-link"
+       href="{% url 'dashboard' %}">
+        Dashboard
+    </a>
+
+    {% if can_view_operations %}
+
+        <a class="nav-link"
+           href="{% url 'patients:list' %}">
+            Patients
+        </a>
+
+        <a class="nav-link"
+           href="{% url 'doctors:list' %}">
+            Doctors
+        </a>
+
+    {% endif %}
+
+    {% if can_view_operations or "Doctor" in roles %}
+
+        <a class="nav-link"
+           href="{% url 'appointments:list' %}">
+            {% if "Doctor" in roles %}
+                My Appointments
+            {% else %}
+                Appointments
+            {% endif %}
+        </a>
+
+    {% endif %}
+
+    {% if request.user.is_superuser %}
+        <a class="nav-link"
+           href="{% url 'admin:index' %}">
+            Administration
+        </a>
+    {% endif %}
+
+    <form method="post"
+          action="{% url 'accounts:logout' %}"
+          class="logout-form">
+
+        {% csrf_token %}
+
+        <button class="btn" type="submit">
+            Sign Out
+        </button>
+
+    </form>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+
+        <strong>MediCare HMS</strong>
+
+        <div>
+            {{ request.user.username }}
+            <span class="muted">
+                {{ roles|join:", " }}
+            </span>
+        </div>
+
+    </header>
+
+    <section class="content">
+
+        {% for message in messages %}
+            <div class="flash-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

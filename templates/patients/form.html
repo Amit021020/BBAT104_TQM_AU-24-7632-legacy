@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>
+    {% if patient %}
+        Edit Patient
+    {% else %}
+        Register Patient
+    {% endif %}
+</h1>
+
+<p class="muted">
+    Patient details are validated before saving.
+</p>
+
+<div class="panel form-panel">
+
+    {% if patient %}
+        <p>
+            <strong>UHID:</strong>
+            {{ patient.uhid }}
+        </p>
+    {% endif %}
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+
+            </div>
+
+        {% endfor %}
+
+        <button type="submit" class="btn">
+            Save Patient
+        </button>
+
+        <a class="secondary-btn"
+           href="{% url 'patients:list' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

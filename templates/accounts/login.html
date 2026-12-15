@@ -1,0 +1,82 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Login | MediCare HMS</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-page">
+
+    <div class="login-card">
+
+        <h1>+ MediCare</h1>
+
+        <p class="muted">
+            Hospital Management System
+        </p>
+
+        <h2>Staff Login</h2>
+
+        {% if form.errors %}
+            <div class="error-message">
+                Invalid username or password.
+                Please try again.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_username">
+                    Username
+                </label>
+
+                <input type="text"
+                       name="username"
+                       id="id_username"
+                       autocomplete="username"
+                       required
+                       autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">
+                    Password
+                </label>
+
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <input type="hidden"
+                   name="next"
+                   value="{{ next }}">
+
+            <button class="btn" type="submit">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="footer-text">
+            Authorized hospital personnel only
+            <p>TQM — Improve Reliability</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

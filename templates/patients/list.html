@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Patients | MediCare{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Patient Management</h1>
+        <p class="muted">
+            Search and manage patient records.
+        </p>
+    </div>
+
+    {% if "Receptionist" in roles %}
+        <a class="btn"
+           href="{% url 'patients:create' %}">
+            + Register Patient
+        </a>
+    {% endif %}
+
+</div>
+
+<div class="panel">
+
+    <form method="get" class="search-form">
+
+        <input type="search"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search name, UHID or phone">
+
+        <button class="btn">Search</button>
+
+        <a href="{% url 'patients:list' %}">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<div class="panel table-wrapper">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>UHID</th>
+                <th>Patient Name</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for patient in patients %}
+
+            <tr>
+
+                <td>{{ patient.uhid }}</td>
+                <td>{{ patient.full_name }}</td>
+                <td>{{ patient.date_of_birth }}</td>
+                <td>{{ patient.get_gender_display }}</td>
+                <td>{{ patient.phone }}</td>
+
+                <td>
+
+                    {% if "Receptionist" in roles %}
+                        <a class="btn"
+                           href="{% url 'patients:edit' patient.pk %}">
+                            Edit
+                        </a>
+                    {% else %}
+                        View only
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6">
+                    No matching patients found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

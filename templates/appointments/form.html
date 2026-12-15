@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Book Appointment</h1>
+
+<div class="panel form-panel">
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+
+        {% endfor %}
+
+        <button class="btn" type="submit">
+            Book Appointment
+        </button>
+
+        <a class="secondary-btn"
+           href="{% url 'appointments:list' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

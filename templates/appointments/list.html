@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <h1>Appointments</h1>
+
+    {% if "Receptionist" in roles %}
+        <a class="btn"
+           href="{% url 'appointments:create' %}">
+            + Book Appointment
+        </a>
+    {% endif %}
+
+</div>
+
+<div class="panel table-wrapper">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for appointment in appointments %}
+
+            <tr>
+
+                <td>{{ appointment.patient.full_name }}</td>
+                <td>{{ appointment.schedule.doctor }}</td>
+                <td>{{ appointment.schedule.date }}</td>
+                <td>{{ appointment.slot_time }}</td>
+
+                <td>
+                    {{ appointment.get_status_display }}
+                </td>
+
+                <td>
+
+                    {% if "Receptionist" in roles and appointment.status == "BOOKED" %}
+
+                    <form method="post"
+                          action="{% url 'appointments:status' appointment.pk %}">
+
+                        {% csrf_token %}
+
+                        <button class="btn"
+                                name="status"
+                                value="CHECKED_IN">
+                            Check In
+                        </button>
+
+                        <button class="secondary-btn"
+                                name="status"
+                                value="CANCELLED">
+                            Cancel
+                        </button>
+
+                    </form>
+
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="6">
+                    No appointments found.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}
