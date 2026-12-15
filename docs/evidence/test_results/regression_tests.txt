@@ -1,0 +1,105 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 55 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, appointments, auth, billing, contenttypes, doctors, encounters, patients, prescriptions, reliability, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying patients.0001_initial... OK
+  Applying doctors.0001_initial... OK
+  Applying appointments.0001_initial... OK
+  Applying appointments.0002_appointment_doctor... OK
+  Applying appointments.0003_alter_appointment_options_and_more... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying encounters.0001_initial... OK
+  Applying billing.0001_initial... OK
+  Applying billing.0002_initial... OK
+  Applying prescriptions.0001_initial... OK
+  Applying reliability.0001_initial... OK
+  Applying sessions.0001_initial...test_anonymous_dashboard_access (apps.accounts.tests.AuthenticationTests.test_anonymous_dashboard_access) ... ok
+test_authorized_role_accepted (apps.accounts.tests.AuthenticationTests.test_authorized_role_accepted) ... ok
+test_invalid_login (apps.accounts.tests.AuthenticationTests.test_invalid_login) ... ok
+test_logout (apps.accounts.tests.AuthenticationTests.test_logout) ... ok
+test_unassigned_user_cannot_view_patient_count (apps.accounts.tests.AuthenticationTests.test_unassigned_user_cannot_view_patient_count) ... ok
+test_unauthorized_role_rejected (apps.accounts.tests.AuthenticationTests.test_unauthorized_role_rejected) ... ok
+test_valid_login (apps.accounts.tests.AuthenticationTests.test_valid_login) ... ok
+test_assignment_rollback (apps.appointments.tests.AssignmentTests.test_assignment_rollback) ... ok
+test_cancelled_patient_can_be_reassigned (apps.appointments.tests.AssignmentTests.test_cancelled_patient_can_be_reassigned) ... ok
+test_database_duplicate_constraint (apps.appointments.tests.AssignmentTests.test_database_duplicate_constraint) ... ok
+test_duplicate_assignment_rejected (apps.appointments.tests.AssignmentTests.test_duplicate_assignment_rejected) ... ok
+test_inactive_doctor_rejected (apps.appointments.tests.AssignmentTests.test_inactive_doctor_rejected) ... ok
+test_inactive_patient_rejected (apps.appointments.tests.AssignmentTests.test_inactive_patient_rejected) ... ok
+test_invalid_transition_rejected (apps.appointments.tests.AssignmentTests.test_invalid_transition_rejected) ... ok
+test_unauthorized_assignment_rejected (apps.appointments.tests.AssignmentTests.test_unauthorized_assignment_rejected) ... ok
+test_valid_assignment (apps.appointments.tests.AssignmentTests.test_valid_assignment) ... ok
+test_complete_consultation (apps.encounters.tests.ClinicalWorkflowTests.test_complete_consultation) ... ok
+test_consultation_rollback (apps.encounters.tests.ClinicalWorkflowTests.test_consultation_rollback) ... ok
+test_duplicate_consultation_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_duplicate_consultation_rejected) ... ok
+test_duplicate_payment_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_duplicate_payment_rejected) ... ok
+test_other_doctor_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_other_doctor_rejected) ... ok
+test_payment_rollback (apps.encounters.tests.ClinicalWorkflowTests.test_payment_rollback) ... ok
+test_payment_success (apps.encounters.tests.ClinicalWorkflowTests.test_payment_success) ... ok
+test_unauthorized_consultation_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_unauthorized_consultation_rejected) ... ok
+test_unauthorized_payment_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_unauthorized_payment_rejected) ... ok
+test_unchecked_appointment_rejected (apps.encounters.tests.ClinicalWorkflowTests.test_unchecked_appointment_rejected) ... ok
+test_duplicate_normalized_name_rejected (apps.patients.tests.PatientReliabilityTests.test_duplicate_normalized_name_rejected) ... ok
+test_duplicate_patient_rejected (apps.patients.tests.PatientReliabilityTests.test_duplicate_patient_rejected) ... ok
+test_empty_name_rejected (apps.patients.tests.PatientReliabilityTests.test_empty_name_rejected) ... ok
+test_future_birth_date_rejected (apps.patients.tests.PatientReliabilityTests.test_future_birth_date_rejected) ... ok
+test_invalid_phone_rejected (apps.patients.tests.PatientReliabilityTests.test_invalid_phone_rejected) ... ok
+test_unique_uhid (apps.patients.tests.PatientReliabilityTests.test_unique_uhid) ... ok
+test_valid_patient_registration (apps.patients.tests.PatientReliabilityTests.test_valid_patient_registration) ... ok
+test_existing_patient_can_be_updated (apps.patients.tests.PotentialDuplicateTests.test_existing_patient_can_be_updated) ... ok
+test_family_members_can_share_phone (apps.patients.tests.PotentialDuplicateTests.test_family_members_can_share_phone) ... ok
+test_same_name_distinct_dob_and_phone (apps.patients.tests.PotentialDuplicateTests.test_same_name_distinct_dob_and_phone) ... ok
+test_same_name_dob_different_phone (apps.patients.tests.PotentialDuplicateTests.test_same_name_dob_different_phone) ... ok
+test_same_name_phone_different_dob (apps.patients.tests.PotentialDuplicateTests.test_same_name_phone_different_dob) ... ok
+test_admin_backup_action (apps.reliability.tests.ReliabilityAccessTests.test_admin_backup_action) ... ok
+test_admin_dashboard_access (apps.reliability.tests.ReliabilityAccessTests.test_admin_dashboard_access) ... ok
+test_backup_requires_post (apps.reliability.tests.ReliabilityAccessTests.test_backup_requires_post) ... ok
+test_receptionist_dashboard_denied (apps.reliability.tests.ReliabilityAccessTests.test_receptionist_dashboard_denied) ... ok
+test_unauthorized_backup_denied (apps.reliability.tests.ReliabilityAccessTests.test_unauthorized_backup_denied) ... ok
+test_audit_log_creation (apps.reliability.tests.ReliabilityServiceTests.test_audit_log_creation) ... ok
+test_reliability_event_creation (apps.reliability.tests.ReliabilityServiceTests.test_reliability_event_creation) ... ok
+test_concurrent_duplicate_registration (apps.reliability.test_concurrency.ConcurrencyTests.test_concurrent_duplicate_registration) ... ok
+test_concurrent_patient_assignment (apps.reliability.test_concurrency.ConcurrencyTests.test_concurrent_patient_assignment) ... ok
+test_backup_creation (apps.reliability.tests.BackupRecoveryTests.test_backup_creation) ... ok
+test_backup_preserves_records (apps.reliability.tests.BackupRecoveryTests.test_backup_preserves_records) ... ok
+test_corrupted_backup_rejected (apps.reliability.tests.BackupRecoveryTests.test_corrupted_backup_rejected) ... ok
+test_missing_backup_rejected (apps.reliability.tests.BackupRecoveryTests.test_missing_backup_rejected) ... ok
+test_recover_deleted_record (apps.reliability.tests.BackupRecoveryTests.test_recover_deleted_record) ... ok
+test_average_calculation (apps.reliability.tests.MetricsTests.test_average_calculation) ... ok
+test_empty_metrics (apps.reliability.tests.MetricsTests.test_empty_metrics) ... ok
+test_negative_duration_ignored (apps.reliability.tests.MetricsTests.test_negative_duration_ignored) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 14.559s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+
+Registration results: ['SUCCESS', 'DATABASE_LOCKED']
+Patient records created: 1
+
+Assignment results: ['REJECTED', 'SUCCESS']
+Active assignments created: 1
