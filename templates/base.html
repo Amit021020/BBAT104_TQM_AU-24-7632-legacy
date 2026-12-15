@@ -56,7 +56,15 @@
 
     {% endif %}
 
-    {% if request.user.is_superuser %}
+    
+    {% if can_view_operations %}
+        <a class="nav-link"
+           href="{% url 'billing:list' %}">
+            Billing
+        </a>
+    {% endif %}
+
+{% if request.user.is_superuser %}
         <a class="nav-link"
            href="{% url 'admin:index' %}">
             Administration

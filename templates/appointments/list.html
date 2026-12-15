@@ -17,37 +17,34 @@
 
 <div class="panel table-wrapper">
 
-    <table>
+<table>
 
-        <thead>
-            <tr>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+    <thead>
+        <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
 
-        <tbody>
+    <tbody>
 
-        {% for appointment in appointments %}
+    {% for appointment in appointments %}
 
-            <tr>
+        <tr>
 
-                <td>{{ appointment.patient.full_name }}</td>
-                <td>{{ appointment.schedule.doctor }}</td>
-                <td>{{ appointment.schedule.date }}</td>
-                <td>{{ appointment.slot_time }}</td>
+            <td>{{ appointment.patient.full_name }}</td>
+            <td>{{ appointment.schedule.doctor }}</td>
+            <td>{{ appointment.schedule.date }}</td>
+            <td>{{ appointment.slot_time }}</td>
+            <td>{{ appointment.get_status_display }}</td>
 
-                <td>
-                    {{ appointment.get_status_display }}
-                </td>
+            <td>
 
-                <td>
-
-                    {% if "Receptionist" in roles and appointment.status == "BOOKED" %}
+                {% if "Receptionist" in roles and appointment.status == "BOOKED" %}
 
                     <form method="post"
                           action="{% url 'appointments:status' appointment.pk %}">
@@ -68,27 +65,43 @@
 
                     </form>
 
-                    {% else %}
-                        —
+                {% elif "Doctor" in roles %}
+
+                    {% if appointment.status == "CHECKED_IN" %}
+
+                        <a class="btn"
+                           href="{% url 'encounters:consultation' appointment.pk %}">
+                            Consult
+                        </a>
+
                     {% endif %}
 
-                </td>
+                    <a class="secondary-btn"
+                       href="{% url 'encounters:history' appointment.pk %}">
+                        History
+                    </a>
 
-            </tr>
+                {% else %}
 
-        {% empty %}
+                    —
 
-            <tr>
-                <td colspan="6">
-                    No appointments found.
-                </td>
-            </tr>
+                {% endif %}
 
-        {% endfor %}
+            </td>
 
-        </tbody>
+        </tr>
 
-    </table>
+    {% empty %}
+
+        <tr>
+            <td colspan="6">No appointments found.</td>
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
 
 </div>
 

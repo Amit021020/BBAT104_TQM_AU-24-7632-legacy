@@ -5,6 +5,8 @@ from apps.accounts.views import dashboard
 
 
 urlpatterns = [
+    path("billing/", include("apps.billing.urls")),
+    path("encounters/", include("apps.encounters.urls")),
     path("admin/", admin.site.urls),
 
     path(

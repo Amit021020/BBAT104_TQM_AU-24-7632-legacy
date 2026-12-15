@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Patient Consultation</h1>
+
+<div class="panel">
+    <h3>{{ appointment.patient.full_name }}</h3>
+    <p>UHID: {{ appointment.patient.uhid }}</p>
+    <p>Reason: {{ appointment.reason }}</p>
+
+    <a class="secondary-btn"
+       href="{% url 'encounters:history' appointment.pk %}">
+        Patient History
+    </a>
+</div>
+
+<div class="panel form-panel">
+
+    <form method="post">
+
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button class="btn" type="submit">
+            Complete Consultation
+        </button>
+
+        <a class="secondary-btn"
+           href="{% url 'appointments:list' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Patient History</h1>
+
+<div class="panel">
+    <h3>{{ patient.full_name }}</h3>
+    <p>UHID: {{ patient.uhid }}</p>
+    <p>Date of birth: {{ patient.date_of_birth }}</p>
+</div>
+
+{% for encounter in encounters %}
+
+<div class="panel">
+
+    <h3>{{ encounter.created_at|date:"d M Y, h:i A" }}</h3>
+
+    <p><strong>Symptoms:</strong></p>
+    {{ encounter.symptoms|linebreaks }}
+
+    <p><strong>Diagnosis:</strong></p>
+    {{ encounter.diagnosis|linebreaks }}
+
+    {% if encounter.prescription %}
+        <p><strong>Medicines:</strong></p>
+        {{ encounter.prescription.medicines|linebreaks }}
+
+        <p><strong>Instructions:</strong></p>
+        {{ encounter.prescription.instructions|linebreaks }}
+    {% endif %}
+
+    <p><strong>Notes:</strong></p>
+    {{ encounter.notes|linebreaks }}
+
+</div>
+
+{% empty %}
+
+<div class="panel">
+    No previous consultations found.
+</div>
+
+{% endfor %}
+
+<a class="secondary-btn"
+   href="{% url 'appointments:list' %}">
+    Back to Appointments
+</a>
+
+{% endblock %}
