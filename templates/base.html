@@ -60,7 +60,15 @@
 
     {% endif %}
 
-    {% if request.user.is_superuser %}
+    
+    {% if "Administrator" in roles %}
+        <a class="nav-link"
+           href="{% url 'reliability:dashboard' %}">
+            Reliability
+        </a>
+    {% endif %}
+
+{% if request.user.is_superuser %}
         <a class="nav-link"
            href="{% url 'admin:index' %}">
             Administration

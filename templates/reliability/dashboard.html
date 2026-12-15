@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Reliability Dashboard</h1>
+<p>TQM Quality Objective — Improve Reliability</p>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p>Prevented Failures</p>
+        <h2>{{ prevented_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Audit Records</p>
+        <h2>{{ audit_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Completed Consultations</p>
+        <h2>{{ completed_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Successful Payments</p>
+        <h2>{{ paid_count }}</h2>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Process Performance Indicators</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Indicator</th>
+                <th>Measured Value</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Average Clinical Turnaround</td>
+                <td>
+                    {% if clinical_minutes != None %}
+                        {{ clinical_minutes }} min
+                    {% else %}
+                        Insufficient data
+                    {% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>Average Billing Turnaround</td>
+                <td>
+                    {% if billing_minutes != None %}
+                        {{ billing_minutes }} min
+                    {% else %}
+                        Insufficient data
+                    {% endif %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>Average Total Visit Duration</td>
+                <td>
+                    {% if visit_minutes != None %}
+                        {{ visit_minutes }} min
+                    {% else %}
+                        Insufficient data
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<div class="panel">
+
+    <div class="page-heading">
+
+        <h2>Database Backups</h2>
+
+        <form method="post"
+              action="{% url 'reliability:backup' %}">
+
+            {% csrf_token %}
+
+            <button class="btn" type="submit">
+                Create Backup
+            </button>
+
+        </form>
+
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Backup File</th>
+                <th>Size</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for backup in backups %}
+            <tr>
+                <td>{{ backup.name }}</td>
+                <td>{{ backup.size }} KB</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No backups created.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="muted">
+        Restoration requires the application to be offline.
+    </p>
+
+</div>
+
+<div class="panel table-wrapper">
+
+    <h2>Recent Reliability Events</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Module</th>
+                <th>Event</th>
+                <th>Severity</th>
+                <th>Prevented</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.timestamp|date:"d M Y, H:i" }}</td>
+                <td>{{ event.module }}</td>
+                <td>{{ event.description }}</td>
+                <td>{{ event.severity }}</td>
+                <td>{{ event.prevented|yesno:"Yes,No" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No reliability events recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<div class="panel table-wrapper">
+
+    <h2>Recent Audit Logs</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Module</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for log in audit_logs %}
+            <tr>
+                <td>{{ log.timestamp|date:"d M Y, H:i" }}</td>
+                <td>{{ log.user.username|default:"System" }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.module }}</td>
+                <td>{{ log.description }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No audit records.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
