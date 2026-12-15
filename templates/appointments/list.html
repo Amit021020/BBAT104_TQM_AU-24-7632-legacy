@@ -4,13 +4,21 @@
 
 <div class="page-heading">
 
-    <h1>Appointments</h1>
+    <h1>
+        {% if "Doctor" in roles %}
+            My Patients
+        {% else %}
+            Patient Appointments
+        {% endif %}
+    </h1>
 
     {% if "Receptionist" in roles %}
+
         <a class="btn"
            href="{% url 'appointments:create' %}">
-            + Book Appointment
+            + Assign Patient
         </a>
+
     {% endif %}
 
 </div>
@@ -23,8 +31,8 @@
         <tr>
             <th>Patient</th>
             <th>Doctor</th>
-            <th>Date</th>
-            <th>Time</th>
+            <th>Reason</th>
+            <th>Assigned At</th>
             <th>Status</th>
             <th>Action</th>
         </tr>
@@ -37,33 +45,35 @@
         <tr>
 
             <td>{{ appointment.patient.full_name }}</td>
-            <td>{{ appointment.schedule.doctor }}</td>
-            <td>{{ appointment.schedule.date }}</td>
-            <td>{{ appointment.slot_time }}</td>
+            <td>{{ appointment.doctor }}</td>
+            <td>{{ appointment.reason }}</td>
+
+            <td>
+                {{ appointment.checked_in_at|date:"d M Y, h:i A"|default:"—" }}
+            </td>
+
             <td>{{ appointment.get_status_display }}</td>
 
             <td>
 
-                {% if "Receptionist" in roles and appointment.status == "BOOKED" %}
+                {% if "Receptionist" in roles %}
 
-                    <form method="post"
-                          action="{% url 'appointments:status' appointment.pk %}">
+                    {% if appointment.status == "CHECKED_IN" or appointment.status == "BOOKED" %}
 
-                        {% csrf_token %}
+                        <form method="post"
+                              action="{% url 'appointments:status' appointment.pk %}">
 
-                        <button class="btn"
-                                name="status"
-                                value="CHECKED_IN">
-                            Check In
-                        </button>
+                            {% csrf_token %}
 
-                        <button class="secondary-btn"
-                                name="status"
-                                value="CANCELLED">
-                            Cancel
-                        </button>
+                            <button class="secondary-btn"
+                                    name="status"
+                                    value="CANCELLED">
+                                Cancel
+                            </button>
 
-                    </form>
+                        </form>
+
+                    {% endif %}
 
                 {% elif "Doctor" in roles %}
 
@@ -94,7 +104,7 @@
     {% empty %}
 
         <tr>
-            <td colspan="6">No appointments found.</td>
+            <td colspan="6">No patients assigned.</td>
         </tr>
 
     {% endfor %}

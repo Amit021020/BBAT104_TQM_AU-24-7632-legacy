@@ -18,10 +18,10 @@ def complete_consultation(appointment_id, data, user):
         raise PermissionDenied
 
     appointment = Appointment.objects.select_related(
-        "schedule__doctor"
+        "doctor"
     ).get(pk=appointment_id)
 
-    if appointment.schedule.doctor.user_id != user.pk:
+    if appointment.doctor.user_id != user.pk:
         raise PermissionDenied
 
     if not data["symptoms"].strip() or not data["diagnosis"].strip():
@@ -56,7 +56,7 @@ def complete_consultation(appointment_id, data, user):
 
     Bill.objects.create(
         encounter=encounter,
-        amount=appointment.schedule.doctor.consultation_fee
+        amount=appointment.doctor.consultation_fee
     )
 
     log_action(

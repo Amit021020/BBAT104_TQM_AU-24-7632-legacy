@@ -1,18 +1,15 @@
-from datetime import datetime, timedelta
-
 from django.db import models
 from django.core.exceptions import ValidationError
-from django.utils import timezone
 
 from apps.patients.models import Patient
-from apps.doctors.models import DoctorSchedule
+from apps.doctors.models import Doctor, DoctorSchedule
 
 
 class Appointment(models.Model):
 
     class Status(models.TextChoices):
-        BOOKED = "BOOKED", "Booked"
-        CHECKED_IN = "CHECKED_IN", "Checked In"
+        BOOKED = "BOOKED", "Legacy Booking"
+        CHECKED_IN = "CHECKED_IN", "Waiting"
         COMPLETED = "COMPLETED", "Completed"
         CANCELLED = "CANCELLED", "Cancelled"
 
@@ -21,19 +18,32 @@ class Appointment(models.Model):
         on_delete=models.PROTECT
     )
 
-    schedule = models.ForeignKey(
-        DoctorSchedule,
+    doctor = models.ForeignKey(
+        Doctor,
         on_delete=models.PROTECT
     )
 
-    slot_time = models.TimeField()
+    # Retained only to preserve historical records.
+    schedule = models.ForeignKey(
+        DoctorSchedule,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False
+    )
+
+    slot_time = models.TimeField(
+        null=True,
+        blank=True,
+        editable=False
+    )
 
     reason = models.CharField(max_length=250)
 
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
-        default=Status.BOOKED
+        default=Status.CHECKED_IN
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -49,75 +59,38 @@ class Appointment(models.Model):
     )
 
     class Meta:
-        ordering = ["schedule__date", "slot_time"]
+        ordering = ["created_at", "pk"]
 
         constraints = [
             models.UniqueConstraint(
-                fields=["schedule", "slot_time"],
-                condition=~models.Q(status="CANCELLED"),
-                name="prevent_double_booking"
+                fields=["patient"],
+                condition=models.Q(status="CHECKED_IN"),
+                name="prevent_duplicate_active_assignment"
             )
         ]
 
     def clean(self):
         super().clean()
 
-        if not self.schedule_id or not self.slot_time:
-            return
-
         if not self._state.adding:
             return
-
-        schedule = self.schedule
-
-        if not schedule.is_active:
-            raise ValidationError("Schedule is unavailable.")
-
-        if not (
-            schedule.doctor.is_active
-            and schedule.doctor.user.is_active
-            and schedule.doctor.department.is_active
-        ):
-            raise ValidationError("Doctor is unavailable.")
 
         if self.patient_id and not self.patient.is_active:
             raise ValidationError("Patient is inactive.")
 
-        if schedule.slot_duration <= 0:
-            raise ValidationError("Invalid slot duration.")
+        if self.doctor_id and not (
+            self.doctor.is_active
+            and self.doctor.user.is_active
+            and self.doctor.department.is_active
+        ):
+            raise ValidationError("Doctor is unavailable.")
 
-        start = datetime.combine(
-            schedule.date, schedule.start_time
-        )
-
-        end = datetime.combine(
-            schedule.date, schedule.end_time
-        )
-
-        slot = datetime.combine(
-            schedule.date, self.slot_time
-        )
-
-        duration = timedelta(minutes=schedule.slot_duration)
-
-        if timezone.make_aware(slot) <= timezone.now():
-            raise ValidationError(
-                "Cannot book an appointment in the past."
-            )
-
-        if slot < start or slot + duration > end:
-            raise ValidationError(
-                "Appointment is outside the doctor's schedule."
-            )
-
-        if (slot - start) % duration != timedelta(0):
-            raise ValidationError(
-                "Select a valid appointment slot."
-            )
+        if not self.reason.strip():
+            raise ValidationError("Reason for visit is required.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.patient.full_name} - {self.schedule.date}"
+        return f"{self.patient.full_name} - {self.doctor}"

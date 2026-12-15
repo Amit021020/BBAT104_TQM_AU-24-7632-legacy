@@ -1,7 +1,8 @@
 from django.db import transaction
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.utils import timezone
 
+from apps.accounts.roles import Roles
 from apps.reliability.services import log_action
 
 from .models import Appointment
@@ -10,13 +11,20 @@ from .models import Appointment
 @transaction.atomic
 def book_appointment(form, user):
 
-    appointment = form.save()
+    if not user.groups.filter(name=Roles.RECEPTIONIST).exists():
+        raise PermissionDenied
+
+    appointment = form.save(commit=False)
+
+    appointment.status = Appointment.Status.CHECKED_IN
+    appointment.checked_in_at = timezone.now()
+    appointment.save()
 
     log_action(
         user=user,
         action="CREATE",
         module="appointments",
-        description="Appointment booked.",
+        description="Patient assigned to doctor.",
         record_id=appointment.pk
     )
 
@@ -26,44 +34,29 @@ def book_appointment(form, user):
 @transaction.atomic
 def change_status(appointment_id, new_status, user):
 
-    allowed = {
-        Appointment.Status.CHECKED_IN: {
-            Appointment.Status.BOOKED
-        },
-        Appointment.Status.CANCELLED: {
-            Appointment.Status.BOOKED
-        }
-    }
+    if not user.groups.filter(name=Roles.RECEPTIONIST).exists():
+        raise PermissionDenied
 
-    if new_status not in allowed:
-        raise ValidationError("Invalid appointment transition.")
+    if new_status != Appointment.Status.CANCELLED:
+        raise ValidationError("Invalid operation.")
 
-    updates = {"status": new_status}
-
-    if new_status == Appointment.Status.CHECKED_IN:
-        updates["checked_in_at"] = timezone.now()
-
-    queryset = Appointment.objects.filter(
+    updated = Appointment.objects.filter(
         pk=appointment_id,
-        status__in=allowed[new_status]
-    )
-
-    if new_status == Appointment.Status.CHECKED_IN:
-        queryset = queryset.filter(
-            schedule__date=timezone.localdate()
-        )
-
-    updated = queryset.update(**updates)
+        status__in=[
+            Appointment.Status.CHECKED_IN,
+            Appointment.Status.BOOKED
+        ]
+    ).update(status=Appointment.Status.CANCELLED)
 
     if updated != 1:
         raise ValidationError(
-            "Appointment cannot be changed from its current state."
+            "Only waiting or legacy appointments can be cancelled."
         )
 
     log_action(
         user=user,
         action="UPDATE",
         module="appointments",
-        description=f"Appointment status changed to {new_status}.",
+        description="Patient assignment cancelled.",
         record_id=appointment_id
     )

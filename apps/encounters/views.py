@@ -19,7 +19,7 @@ def consultation(request, pk):
     appointment = get_object_or_404(
         Appointment,
         pk=pk,
-        schedule__doctor__user=request.user
+        doctor__user=request.user
     )
 
     if appointment.status != Appointment.Status.CHECKED_IN:
@@ -75,12 +75,12 @@ def patient_history(request, pk):
     appointment = get_object_or_404(
         Appointment,
         pk=pk,
-        schedule__doctor__user=request.user
+        doctor__user=request.user
     )
 
     encounters = Encounter.objects.filter(
         appointment__patient=appointment.patient,
-        appointment__schedule__doctor__user=request.user
+        appointment__doctor__user=request.user
     ).select_related(
         "appointment", "prescription"
     ).order_by("-created_at")

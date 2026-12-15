@@ -1,83 +1,98 @@
-from datetime import date, time, timedelta
+from datetime import date
+from unittest.mock import patch
 
 from django.test import TestCase
-from django.contrib.auth.models import User
-from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User, Group
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import IntegrityError, transaction
-from django.utils import timezone
 
+from apps.accounts.roles import Roles
 from apps.patients.models import Patient
-from apps.doctors.models import (
-    Department, Doctor, DoctorSchedule
-)
+from apps.doctors.models import Department, Doctor
 
 from .models import Appointment
-from .services import change_status
+from .forms import AppointmentForm
+from .services import book_appointment, change_status
 
 
-class AppointmentTests(TestCase):
+class AssignmentTests(TestCase):
 
     def setUp(self):
 
-        self.user = User.objects.create_user(
-            username="appointment_doctor"
+        self.receptionist = User.objects.create_user(
+            username="test_receptionist"
+        )
+
+        group, _ = Group.objects.get_or_create(
+            name=Roles.RECEPTIONIST
+        )
+
+        self.receptionist.groups.add(group)
+
+        self.doctor_user = User.objects.create_user(
+            username="test_doctor"
         )
 
         department = Department.objects.create(
             name="General Medicine"
         )
 
-        doctor = Doctor.objects.create(
-            user=self.user,
+        self.doctor = Doctor.objects.create(
+            user=self.doctor_user,
             department=department,
             specialization="Physician",
-            registration_number="DEMO-TEST",
+            registration_number="TEST-001",
             consultation_fee=500
         )
 
-        self.schedule = DoctorSchedule.objects.create(
-            doctor=doctor,
-            date=timezone.localdate() + timedelta(days=1),
-            start_time=time(9, 0),
-            end_time=time(12, 0),
-            slot_duration=15
-        )
-
         self.patient = Patient.objects.create(
-            full_name="Demo Patient",
+            full_name="Synthetic Patient",
             date_of_birth=date(2000, 1, 1),
             gender="M",
             phone="9999999999"
         )
 
-    def book(self, slot=time(9, 0)):
+    def form(self):
 
-        return Appointment.objects.create(
-            patient=self.patient,
-            schedule=self.schedule,
-            slot_time=slot,
-            reason="Routine consultation"
+        return AppointmentForm(data={
+            "patient": self.patient.pk,
+            "doctor": self.doctor.pk,
+            "reason": "Routine consultation"
+        })
+
+    def assign(self):
+
+        form = self.form()
+        self.assertTrue(form.is_valid(), form.errors)
+
+        return book_appointment(
+            form,
+            self.receptionist
         )
 
-    def test_valid_booking(self):
+    def test_valid_assignment(self):
 
-        appointment = self.book()
+        appointment = self.assign()
 
         self.assertEqual(
             appointment.status,
-            Appointment.Status.BOOKED
+            Appointment.Status.CHECKED_IN
         )
 
-    def test_double_booking_rejected(self):
+        self.assertEqual(appointment.doctor, self.doctor)
+        self.assertIsNotNone(appointment.checked_in_at)
+        self.assertIsNone(appointment.schedule_id)
 
-        self.book()
+    def test_duplicate_assignment_rejected(self):
 
-        with self.assertRaises(ValidationError):
-            self.book()
+        self.assign()
 
-    def test_database_constraint(self):
+        self.assertFalse(self.form().is_valid())
+        self.assertEqual(Appointment.objects.count(), 1)
 
-        self.book()
+    def test_database_duplicate_constraint(self):
+
+        self.assign()
 
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
@@ -85,46 +100,71 @@ class AppointmentTests(TestCase):
                 Appointment.objects.bulk_create([
                     Appointment(
                         patient=self.patient,
-                        schedule=self.schedule,
-                        slot_time=time(9, 0),
-                        reason="Duplicate booking"
+                        doctor=self.doctor,
+                        reason="Duplicate"
                     )
                 ])
 
-        self.assertEqual(Appointment.objects.count(), 1)
+    def test_inactive_doctor_rejected(self):
 
-    def test_outside_schedule_rejected(self):
+        self.doctor.is_active = False
+        self.doctor.save()
 
-        with self.assertRaises(ValidationError):
-            self.book(time(13, 0))
+        self.assertFalse(self.form().is_valid())
 
-    def test_invalid_slot_rejected(self):
+    def test_inactive_patient_rejected(self):
 
-        with self.assertRaises(ValidationError):
-            self.book(time(9, 7))
+        self.patient.is_active = False
+        self.patient.save()
 
-    def test_cancelled_slot_can_be_rebooked(self):
+        self.assertFalse(self.form().is_valid())
 
-        appointment = self.book()
+    def test_unauthorized_assignment_rejected(self):
+
+        form = self.form()
+        self.assertTrue(form.is_valid())
+
+        with self.assertRaises(PermissionDenied):
+
+            book_appointment(
+                form,
+                self.doctor_user
+            )
+
+    def test_cancelled_patient_can_be_reassigned(self):
+
+        appointment = self.assign()
 
         change_status(
             appointment.pk,
             Appointment.Status.CANCELLED,
-            self.user
+            self.receptionist
         )
 
-        self.book()
+        self.assign()
 
         self.assertEqual(Appointment.objects.count(), 2)
 
     def test_invalid_transition_rejected(self):
 
-        appointment = self.book()
+        appointment = self.assign()
 
         with self.assertRaises(ValidationError):
 
             change_status(
                 appointment.pk,
                 Appointment.Status.COMPLETED,
-                self.user
+                self.receptionist
             )
+
+    def test_assignment_rollback(self):
+
+        with patch(
+            "apps.appointments.services.log_action",
+            side_effect=RuntimeError("Simulated failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+                self.assign()
+
+        self.assertEqual(Appointment.objects.count(), 0)

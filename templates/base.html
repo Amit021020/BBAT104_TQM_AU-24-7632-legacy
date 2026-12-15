@@ -41,30 +41,26 @@
             Doctors
         </a>
 
-    {% endif %}
-
-    {% if can_view_operations or "Doctor" in roles %}
-
         <a class="nav-link"
            href="{% url 'appointments:list' %}">
-            {% if "Doctor" in roles %}
-                My Appointments
-            {% else %}
-                Appointments
-            {% endif %}
+            Appointments
         </a>
 
-    {% endif %}
-
-    
-    {% if can_view_operations %}
         <a class="nav-link"
            href="{% url 'billing:list' %}">
             Billing
         </a>
+
+    {% elif "Doctor" in roles %}
+
+        <a class="nav-link"
+           href="{% url 'appointments:list' %}">
+            My Patients
+        </a>
+
     {% endif %}
 
-{% if request.user.is_superuser %}
+    {% if request.user.is_superuser %}
         <a class="nav-link"
            href="{% url 'admin:index' %}">
             Administration
@@ -88,7 +84,6 @@
 <main class="main">
 
     <header class="topbar">
-
         <strong>MediCare HMS</strong>
 
         <div>
@@ -97,7 +92,6 @@
                 {{ roles|join:", " }}
             </span>
         </div>
-
     </header>
 
     <section class="content">

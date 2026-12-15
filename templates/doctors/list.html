@@ -2,56 +2,43 @@
 
 {% block content %}
 
-<div class="page-heading">
-
-    <h1>Doctor Management</h1>
-
-    <a class="btn"
-       href="{% url 'doctors:schedules' %}">
-        View Schedules
-    </a>
-
-</div>
+<h1>Doctors</h1>
 
 <div class="panel table-wrapper">
 
-    <table>
+<table>
 
-        <thead>
-            <tr>
-                <th>Doctor</th>
-                <th>Department</th>
-                <th>Specialization</th>
-                <th>Registration No.</th>
-                <th>Consultation Fee</th>
-            </tr>
-        </thead>
+    <thead>
+        <tr>
+            <th>Doctor</th>
+            <th>Department</th>
+            <th>Specialization</th>
+            <th>Consultation Fee</th>
+        </tr>
+    </thead>
 
-        <tbody>
+    <tbody>
 
-            {% for doctor in doctors %}
+    {% for doctor in doctors %}
 
-            <tr>
-                <td>{{ doctor }}</td>
-                <td>{{ doctor.department }}</td>
-                <td>{{ doctor.specialization }}</td>
-                <td>{{ doctor.registration_number }}</td>
-                <td>₹{{ doctor.consultation_fee }}</td>
-            </tr>
+        <tr>
+            <td>{{ doctor }}</td>
+            <td>{{ doctor.department }}</td>
+            <td>{{ doctor.specialization }}</td>
+            <td>₹{{ doctor.consultation_fee }}</td>
+        </tr>
 
-            {% empty %}
+    {% empty %}
 
-            <tr>
-                <td colspan="5">
-                    No doctors available.
-                </td>
-            </tr>
+        <tr>
+            <td colspan="4">No doctors available.</td>
+        </tr>
 
-            {% endfor %}
+    {% endfor %}
 
-        </tbody>
+    </tbody>
 
-    </table>
+</table>
 
 </div>
 

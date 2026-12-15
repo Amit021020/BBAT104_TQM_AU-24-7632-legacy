@@ -17,15 +17,14 @@ from .services import book_appointment, change_status
 def appointment_list(request):
 
     appointments = Appointment.objects.select_related(
-        "patient",
-        "schedule__doctor__user"
+        "patient", "doctor__user"
     )
 
     if not request.user.groups.filter(
         name__in=[Roles.ADMIN, Roles.RECEPTIONIST]
     ).exists():
         appointments = appointments.filter(
-            schedule__doctor__user=request.user
+            doctor__user=request.user
         )
 
     return render(
@@ -45,13 +44,14 @@ def appointment_create(request):
     if request.method == "POST":
 
         if form.is_valid():
+
             try:
                 book_appointment(form, request.user)
 
             except (IntegrityError, ValidationError):
                 form.add_error(
                     None,
-                    "Appointment conflicts with existing data."
+                    "Patient assignment conflicts with existing data."
                 )
 
             except OperationalError:
@@ -69,15 +69,16 @@ def appointment_create(request):
 
             else:
                 messages.success(
-                    request, "Appointment booked successfully."
+                    request,
+                    "Patient assigned to doctor successfully."
                 )
 
                 return redirect("appointments:list")
 
         record_reliability_event(
-            event_type="BOOKING_REJECTED",
+            event_type="ASSIGNMENT_REJECTED",
             module="appointments",
-            description="Invalid or conflicting booking rejected.",
+            description="Invalid patient assignment prevented.",
             prevented=True
         )
 
@@ -104,22 +105,19 @@ def appointment_status(request, pk):
         record_reliability_event(
             event_type="INVALID_TRANSITION",
             module="appointments",
-            description="Invalid appointment transition rejected.",
+            description="Invalid assignment operation prevented.",
             prevented=True
         )
 
-        messages.error(
-            request, "Invalid appointment operation."
-        )
+        messages.error(request, "Invalid assignment operation.")
 
     except OperationalError:
         messages.error(
-            request, "Database temporarily unavailable. Please retry."
+            request,
+            "Database temporarily unavailable. Please retry."
         )
 
     else:
-        messages.success(
-            request, "Appointment updated successfully."
-        )
+        messages.success(request, "Assignment cancelled.")
 
     return redirect("appointments:list")

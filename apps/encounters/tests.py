@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from apps.accounts.roles import Roles
 from apps.patients.models import Patient
-from apps.doctors.models import Department, Doctor, DoctorSchedule
+from apps.doctors.models import Department, Doctor
 from apps.appointments.models import Appointment
 from apps.prescriptions.models import Prescription
 from apps.billing.models import Bill
@@ -54,13 +54,6 @@ class ClinicalWorkflowTests(TestCase):
             consultation_fee=500
         )
 
-        schedule = DoctorSchedule.objects.create(
-            doctor=doctor,
-            date=timezone.localdate() + timedelta(days=1),
-            start_time=time(9, 0),
-            end_time=time(12, 0),
-            slot_duration=15
-        )
 
         patient = Patient.objects.create(
             full_name="Synthetic Patient",
@@ -71,8 +64,7 @@ class ClinicalWorkflowTests(TestCase):
 
         self.appointment = Appointment.objects.create(
             patient=patient,
-            schedule=schedule,
-            slot_time=time(9, 0),
+            doctor=doctor,
             reason="Routine consultation"
         )
 

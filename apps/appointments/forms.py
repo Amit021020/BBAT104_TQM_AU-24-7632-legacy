@@ -1,8 +1,7 @@
 from django import forms
-from django.utils import timezone
 
 from apps.patients.models import Patient
-from apps.doctors.models import DoctorSchedule
+from apps.doctors.models import Doctor
 
 from .models import Appointment
 
@@ -11,18 +10,14 @@ class AppointmentForm(forms.ModelForm):
 
     class Meta:
         model = Appointment
+        fields = ["patient", "doctor", "reason"]
 
-        fields = [
-            "patient",
-            "schedule",
-            "slot_time",
-            "reason"
-        ]
+        labels = {
+            "reason": "Reason for visit"
+        }
 
         widgets = {
-            "slot_time": forms.TimeInput(
-                attrs={"type": "time"}
-            )
+            "reason": forms.Textarea(attrs={"rows": 3})
         }
 
     def __init__(self, *args, **kwargs):
@@ -30,14 +25,26 @@ class AppointmentForm(forms.ModelForm):
 
         self.fields["patient"].queryset = (
             Patient.objects.filter(is_active=True)
+            .order_by("full_name")
         )
 
-        self.fields["schedule"].queryset = (
-            DoctorSchedule.objects.filter(
+        self.fields["doctor"].queryset = (
+            Doctor.objects.filter(
                 is_active=True,
-                doctor__is_active=True,
-                doctor__user__is_active=True,
-                doctor__department__is_active=True,
-                date__gte=timezone.localdate()
+                user__is_active=True,
+                department__is_active=True
             )
         )
+
+    def clean_patient(self):
+        patient = self.cleaned_data["patient"]
+
+        if Appointment.objects.filter(
+            patient=patient,
+            status=Appointment.Status.CHECKED_IN
+        ).exists():
+            raise forms.ValidationError(
+                "This patient is already assigned to a doctor."
+            )
+
+        return patient

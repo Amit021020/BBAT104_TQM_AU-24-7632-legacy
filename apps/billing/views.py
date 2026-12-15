@@ -17,7 +17,7 @@ def bill_list(request):
 
     bills = Bill.objects.select_related(
         "encounter__appointment__patient",
-        "encounter__appointment__schedule__doctor__user"
+        "encounter__appointment__doctor__user"
     )
 
     return render(

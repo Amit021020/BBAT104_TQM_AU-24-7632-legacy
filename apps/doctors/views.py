@@ -49,7 +49,7 @@ def schedule_list(request):
     )
 
 
-@role_required(Roles.ADMIN)
+@role_required(Roles.RECEPTIONIST)
 def schedule_create(request):
 
     form = DoctorScheduleForm(
