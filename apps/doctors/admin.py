@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Department, Doctor, DoctorSchedule
+
+from .models import Department, Doctor
 
 
 @admin.register(Department)
@@ -21,23 +22,3 @@ class DoctorAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("department", "is_active")
-
-
-@admin.register(DoctorSchedule)
-class DoctorScheduleAdmin(admin.ModelAdmin):
-
-    list_display = (
-        "doctor",
-        "date",
-        "start_time",
-        "end_time",
-        "slot_duration",
-        "is_active"
-    )
-
-    list_filter = ("date", "is_active")
-
-# Hide legacy scheduling from administration.
-# Historical database records remain preserved.
-if admin.site.is_registered(DoctorSchedule):
-    admin.site.unregister(DoctorSchedule)

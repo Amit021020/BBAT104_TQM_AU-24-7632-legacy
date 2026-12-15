@@ -234,14 +234,11 @@ MediCare-HMS/
 │   ├── encounters/
 │   ├── prescriptions/
 │   ├── billing/
-│   ├── reliability/
-│   ├── opd/
-│   └── quality/
+│   └── reliability/
 ├── config/
 ├── templates/
 ├── static/
 ├── docs/
-├── tests/
 ├── manage.py
 ├── requirements.txt
 ├── ATTRIBUTION.md
@@ -249,11 +246,6 @@ MediCare-HMS/
 ├── NOTICE
 └── README.md
 ```
-
-The opd and quality packages are retained within the
-modular project structure. The operational workflow and
-reliability functionality are implemented across the
-dedicated application modules.
 
 Local databases, virtual environments, backups and logs
 are excluded from version control.

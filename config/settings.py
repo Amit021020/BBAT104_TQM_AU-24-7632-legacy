@@ -53,12 +53,10 @@ INSTALLED_APPS = [
     'apps.patients',
     'apps.doctors',
     'apps.appointments',
-    'apps.opd',
     'apps.encounters',
     'apps.prescriptions',
     'apps.billing',
     'apps.reliability',
-    'apps.quality',
 ]
 
 MIDDLEWARE = [
